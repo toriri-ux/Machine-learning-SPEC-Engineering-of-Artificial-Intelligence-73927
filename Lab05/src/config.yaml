@@ -1,0 +1,46 @@
+
+seed: 42
+
+experiment:
+  name: fashion-mnist-model-comparison
+  tracking_uri: "./mlruns"
+  artifact_dir: "./artifacts"
+  run_name_prefix: "fashion-mnist"
+
+data:
+  root: "./data"
+  dataset: "FashionMNIST"
+  train_size: 55000
+  val_size: 5000
+  batch_size: 128
+  num_workers: 0
+  pin_memory: true
+  download: true
+  normalization:
+    mean: [0.2860]
+    std: [0.3530]
+
+training:
+  epochs: 5
+  learning_rate: 0.001
+  optimizer: "adam"
+  device: "auto"
+  save_checkpoints: true
+  checkpoint_dir: "./checkpoints"
+
+benchmark:
+  latency_runs: 100
+  latency_batch_sizes: [1, 128]
+  profile_flops: true
+  generate_plots: true
+  show_plots: false
+
+models:
+  - name: "MLP"
+    enabled: true
+
+  - name: "CNN"
+    enabled: true
+
+  - name: "Attention"
+    enabled: true

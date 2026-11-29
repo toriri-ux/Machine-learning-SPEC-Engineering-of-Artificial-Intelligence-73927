@@ -1,0 +1,382 @@
+# ============================================================
+# Fashion-MNIST CNN Experimental Pipeline
+# Lab 4 Implementation
+# Best Model Selected from Lab 3: CNN
+# Best Accuracy from Lab 3: 88.98%
+# ============================================================
+
+import os
+import time
+import yaml
+import mlflow
+import random
+import numpy as np
+
+import torch
+import torch.nn as nn
+import torch.optim as optim
+
+from torchvision import datasets, transforms
+from torch.utils.data import DataLoader
+
+from torch.profiler import profile, ProfilerActivity
+
+# ============================================================
+# YAML CONFIG
+# ============================================================
+
+CONFIG = {
+    "seed": 42,
+
+    "batch_size": 128,
+    "num_workers": 4,
+
+    "epochs": 10,
+
+    "learning_rate": 0.001,
+
+    "optimizer": "Adam",
+
+    "scheduler": "CosineAnnealingLR",
+
+    "checkpoint_dir": "checkpoints",
+
+    "mlflow_experiment": "FashionMNIST_CNN",
+
+    "accumulation_steps": 1
+}
+
+# ============================================================
+# REPRODUCIBILITY
+# ============================================================
+
+def set_seed(seed):
+
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+# ============================================================
+# CNN MODEL
+# ============================================================
+
+class CNN(nn.Module):
+
+    def __init__(self):
+        super().__init__()
+
+        self.features = nn.Sequential(
+            nn.Conv2d(1,16,3,padding=1),
+            nn.ReLU(),
+
+            nn.MaxPool2d(2),
+
+            nn.Conv2d(16,32,3,padding=1),
+            nn.ReLU(),
+
+            nn.MaxPool2d(2)
+        )
+
+        self.classifier = nn.Linear(1568,10)
+
+    def forward(self,x):
+
+        x = self.features(x)
+
+        x = x.view(x.size(0),-1)
+
+        x = self.classifier(x)
+
+        return x
+
+# ============================================================
+# DATA
+# ============================================================
+
+def get_dataloaders(batch_size,num_workers):
+
+    transform = transforms.Compose([
+        transforms.ToTensor(),
+        transforms.Normalize((0.2860,), (0.3530,))
+    ])
+
+    train_dataset = datasets.FashionMNIST(
+        "./data",
+        train=True,
+        download=True,
+        transform=transform
+    )
+
+    test_dataset = datasets.FashionMNIST(
+        "./data",
+        train=False,
+        download=True,
+        transform=transform
+    )
+
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=batch_size,
+        shuffle=True,
+        num_workers=num_workers
+    )
+
+    test_loader = DataLoader(
+        test_dataset,
+        batch_size=batch_size,
+        shuffle=False,
+        num_workers=num_workers
+    )
+
+    return train_loader,test_loader
+
+# ============================================================
+# EVALUATION
+# ============================================================
+
+def evaluate(model,loader,device):
+
+    model.eval()
+
+    correct = 0
+    total = 0
+
+    with torch.no_grad():
+
+        for images,labels in loader:
+
+            images = images.to(device)
+            labels = labels.to(device)
+
+            outputs = model(images)
+
+            _,preds = torch.max(outputs,1)
+
+            total += labels.size(0)
+
+            correct += (preds==labels).sum().item()
+
+    return 100 * correct / total
+
+# ============================================================
+# CHECKPOINTING
+# ============================================================
+
+def save_checkpoint(model,optimizer,epoch,path):
+
+    torch.save({
+
+        "epoch":epoch,
+
+        "model_state_dict":model.state_dict(),
+
+        "optimizer_state_dict":optimizer.state_dict()
+
+    },path)
+
+def load_checkpoint(model,optimizer,path):
+
+    checkpoint = torch.load(path)
+
+    model.load_state_dict(
+        checkpoint["model_state_dict"]
+    )
+
+    optimizer.load_state_dict(
+        checkpoint["optimizer_state_dict"]
+    )
+
+    return checkpoint["epoch"]
+
+# ============================================================
+# TRAINING
+# ============================================================
+
+def train():
+
+    set_seed(CONFIG["seed"])
+
+    device = torch.device(
+        "cuda" if torch.cuda.is_available()
+        else "cpu"
+    )
+
+    train_loader,test_loader = get_dataloaders(
+
+        CONFIG["batch_size"],
+
+        CONFIG["num_workers"]
+    )
+
+    model = CNN().to(device)
+
+    criterion = nn.CrossEntropyLoss()
+
+    if CONFIG["optimizer"] == "Adam":
+
+        optimizer = optim.Adam(
+            model.parameters(),
+            lr=CONFIG["learning_rate"]
+        )
+
+    else:
+
+        optimizer = optim.SGD(
+            model.parameters(),
+            lr=CONFIG["learning_rate"],
+            momentum=0.9
+        )
+
+    scheduler = optim.lr_scheduler.CosineAnnealingLR(
+        optimizer,
+        T_max=CONFIG["epochs"]
+    )
+
+    os.makedirs(
+        CONFIG["checkpoint_dir"],
+        exist_ok=True
+    )
+
+    mlflow.set_experiment(
+        CONFIG["mlflow_experiment"]
+    )
+
+    with mlflow.start_run():
+
+        mlflow.log_params(CONFIG)
+
+        # ====================================
+        # TORCH PROFILER
+        # ====================================
+
+        print("Profiling First Epoch...")
+
+        with profile(
+            activities=[ProfilerActivity.CPU],
+            record_shapes=True
+        ) as prof:
+
+            model.train()
+
+            for images,labels in train_loader:
+
+                images = images.to(device)
+                labels = labels.to(device)
+
+                outputs = model(images)
+
+                loss = criterion(outputs,labels)
+
+                optimizer.zero_grad()
+
+                loss.backward()
+
+                optimizer.step()
+
+                break
+
+        print(
+            prof.key_averages().table(
+                sort_by="cpu_time_total"
+            )
+        )
+
+        # ====================================
+        # TRAIN LOOP
+        # ====================================
+
+        for epoch in range(CONFIG["epochs"]):
+
+            start_time = time.time()
+
+            model.train()
+
+            running_loss = 0
+
+            optimizer.zero_grad()
+
+            for step,(images,labels) in enumerate(
+                train_loader
+            ):
+
+                images = images.to(device)
+
+                labels = labels.to(device)
+
+                predictions = model(images)
+
+                loss = criterion(
+                    predictions,
+                    labels
+                )
+
+                loss = loss / CONFIG[
+                    "accumulation_steps"
+                ]
+
+                loss.backward()
+
+                if (
+                    step + 1
+                ) % CONFIG[
+                    "accumulation_steps"
+                ] == 0:
+
+                    optimizer.step()
+
+                    optimizer.zero_grad()
+
+                running_loss += loss.item()
+
+            scheduler.step()
+
+            accuracy = evaluate(
+                model,
+                test_loader,
+                device
+            )
+
+            epoch_time = (
+                time.time() - start_time
+            )
+
+            mlflow.log_metric(
+                "loss",
+                running_loss,
+                step=epoch
+            )
+
+            mlflow.log_metric(
+                "accuracy",
+                accuracy,
+                step=epoch
+            )
+
+            print(
+                f"Epoch {epoch+1} "
+                f"Loss:{running_loss:.3f} "
+                f"Acc:{accuracy:.2f}%"
+            )
+
+            save_checkpoint(
+
+                model,
+
+                optimizer,
+
+                epoch,
+
+                f"{CONFIG['checkpoint_dir']}/epoch_{epoch+1}.pt"
+            )
+
+        mlflow.log_artifacts(
+            CONFIG["checkpoint_dir"]
+        )
+
+
+if __name__ == "__main__":
+
+    train()
