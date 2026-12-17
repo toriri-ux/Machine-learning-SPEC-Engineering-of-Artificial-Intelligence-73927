@@ -1,0 +1,42 @@
+=== TASK 3: LATENCY AND ON-DISK SIZE ===
+CPU: 12 cores, 12 PyTorch threads, PyTorch 2.3.1+cpu. Latency = median of 500 (batch 1) / 40 (batch 256) timed forward passes after warm-up.
+Unstructured models are executed as ordinary dense PyTorch models (zeros are stored and multiplied).
+
+--- Latency ---
+Model                        | Sparsity | Test acc | Dense MACs (M) | Non-zero MACs (M) | b1 (ms) | b1 1-thr (ms) | b256 (ms) | Speed-up b256
+--------------------------------------------------------------------------------------------------------------------------------------------
+Unstructured global 0%       | 0.000    | 0.9288   | 58.8           | 58.8              | 1.790   | 3.576         | 260.57    | 1.00x
+Unstructured global 25%      | 0.250    | 0.9290   | 58.8           | 52.8              | 1.678   | 2.183         | 258.31    | 1.01x
+Unstructured global 50%      | 0.500    | 0.9307   | 58.8           | 44.6              | 1.531   | 2.440         | 257.20    | 1.01x
+Unstructured global 75%      | 0.750    | 0.9327   | 58.8           | 27.0              | 1.643   | 2.325         | 255.04    | 1.02x
+Unstructured global 90%      | 0.900    | 0.9324   | 58.8           | 12.6              | 1.646   | 2.237         | 260.09    | 1.00x
+Unstructured global 95%      | 0.950    | 0.9257   | 58.8           | 7.0               | 1.711   | 2.650         | 261.32    | 1.00x
+Structured 10% filters       | 0.122    | 0.9290   | 47.9           | 47.9              | 1.715   | 2.081         | 216.37    | 1.20x
+Structured 25% filters       | 0.293    | 0.9323   | 33.3           | 33.3              | 1.062   | 2.389         | 168.59    | 1.55x
+Structured 50% filters       | 0.557    | 0.9283   | 15.0           | 15.0              | 0.906   | 1.705         | 102.66    | 2.54x
+
+--- On-disk size (torch.save of the state_dict) ---
+Dense = fp32 tensors with zeros stored. COO = int64 row+col index per non-zero + fp32 value. CSR = int64 col index per non-zero + fp32 value + row pointers. gzip = zlib level 9 of the dense file.
+Model                        | Non-zero params | Dense (MiB) | COO (MiB) | CSR (MiB) | gzip dense (MiB) | Best vs dense baseline
+----------------------------------------------------------------------------------------------------------------------------------
+Unstructured global 0%       | 1,044,490       | 3.99        | 19.92     | 11.96     | 3.71             | 1.08x smaller
+Unstructured global 25%      | 783,490         | 3.99        | 14.94     | 8.97      | 3.03             | 1.32x smaller
+Unstructured global 50%      | 522,490         | 3.99        | 9.96      | 5.99      | 2.17             | 1.84x smaller
+Unstructured global 75%      | 261,490         | 3.99        | 4.99      | 3.00      | 1.27             | 3.15x smaller
+Unstructured global 90%      | 104,890         | 3.99        | 2.00      | 1.21      | 0.68             | 5.86x smaller
+Unstructured global 95%      | 52,690          | 3.99        | 1.00      | 0.61      | 0.46             | 8.61x smaller
+Structured 10% filters       | 917,469         | 3.50        | -         | -         | 3.25             | 1.23x smaller
+Structured 25% filters       | 738,794         | 2.82        | -         | -         | 2.62             | 1.52x smaller
+Structured 50% filters       | 463,050         | 1.77        | -         | -         | 1.65             | 2.42x smaller
+
+--- Kernel micro-benchmark: fc1-shaped W (128 x 6272) times X (6272 x batch) ---
+Sparsity | Dense b1 (us) | CSR b1 (us) | CSR/dense b1 | Dense b256 (ms) | CSR b256 (ms) | CSR/dense b256
+---------------------------------------------------------------------------------------------------------
+0.0      | 88.0          | 862.8       | 9.81         | 1.883           | 12.403        | 6.59
+0.25     | 87.0          | 374.8       | 4.31         | 1.181           | 7.911         | 6.70
+0.5      | 87.1          | 265.4       | 3.05         | 1.596           | 6.178         | 3.87
+0.75     | 86.5          | 156.5       | 1.81         | 1.534           | 3.949         | 2.57
+0.9      | 86.3          | 138.8       | 1.61         | 1.843           | 0.936         | 0.51
+0.95     | 86.4          | 94.7        | 1.10         | 1.665           | 0.647         | 0.39
+0.98     | 86.3          | 74.1        | 0.86         | 1.255           | 0.345         | 0.28
+0.99     | 86.2          | 59.6        | 0.69         | 1.297           | 0.227         | 0.17

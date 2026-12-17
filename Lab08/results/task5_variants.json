@@ -1,0 +1,61 @@
+{
+  "backend": "fbgemm",
+  "rows": [
+    {
+      "model": "Baseline fp32",
+      "acc": 0.9268,
+      "size_bytes": 4181682,
+      "b1_ms": 3.140100001473911,
+      "b1_1thread_ms": 7.058349990984425,
+      "b256_ms": 367.42135001986753
+    },
+    {
+      "model": "Pruned (structured 50%)",
+      "acc": 0.9283,
+      "size_bytes": 1855922,
+      "b1_ms": 1.529299988760613,
+      "b1_1thread_ms": 2.935950004030019,
+      "b256_ms": 125.51119999261573
+    },
+    {
+      "model": "Distilled student",
+      "acc": 0.916,
+      "size_bytes": 398456,
+      "b1_ms": 1.246950007043779,
+      "b1_1thread_ms": 1.8715000041993335,
+      "b256_ms": 92.8402499994263
+    },
+    {
+      "model": "Dynamic quant (baseline)",
+      "acc": 0.927,
+      "size_bytes": 1770790,
+      "b1_ms": 3.1565999961458147,
+      "b1_1thread_ms": 6.289949989877641,
+      "b256_ms": 328.7736500205938
+    },
+    {
+      "model": "Static quant (baseline)",
+      "acc": 0.9264,
+      "size_bytes": 1064804,
+      "b1_ms": 2.1617000020341948,
+      "b1_1thread_ms": 2.6741000037873164,
+      "b256_ms": 88.52684999874327
+    },
+    {
+      "model": "Pruned + static quant",
+      "acc": 0.9272,
+      "size_bytes": 480036,
+      "b1_ms": 1.8667499971343204,
+      "b1_1thread_ms": 2.0970999757992104,
+      "b256_ms": 43.63869999360759
+    },
+    {
+      "model": "Distilled + static quant",
+      "acc": 0.9146,
+      "size_bytes": 110902,
+      "b1_ms": 1.284250000026077,
+      "b1_1thread_ms": 1.111049990868196,
+      "b256_ms": 28.04229999310337
+    }
+  ]
+}

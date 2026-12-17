@@ -1,0 +1,10 @@
+=== Task 5: Variant comparison (CPU, backend = fbgemm) ===
+
+Model                      Test acc  Size MiB  Size x   b1 ms  b1 1thr  b256 ms Speed-up b256
+Baseline fp32                92.68%      3.99    1.0x   3.140    7.058    367.4         1.00x
+Pruned (structured 50%)      92.83%      1.77    2.3x   1.529    2.936    125.5         2.93x
+Distilled student            91.60%      0.38   10.5x   1.247    1.872     92.8         3.96x
+Dynamic quant (baseline)     92.70%      1.69    2.4x   3.157    6.290    328.8         1.12x
+Static quant (baseline)      92.64%      1.02    3.9x   2.162    2.674     88.5         4.15x
+Pruned + static quant        92.72%      0.46    8.7x   1.867    2.097     43.6         8.42x
+Distilled + static quant     91.46%      0.11   37.7x   1.284    1.111     28.0        13.10x

@@ -1,0 +1,24 @@
+=== TASK 4: KNOWLEDGE DISTILLATION (T=4.0, alpha=0.5, 10 epochs, Adam lr=0.001, seeds [0, 1, 2]) ===
+Loss = alpha * CE(student, labels) + (1 - alpha) * T^2 * KL(p_teacher^T || q_student^T)
+Plain student = same architecture, same seeds and initial weights, same data order, loss = CE only.
+Teacher soft targets: mean max-probability 0.964 at T=1 vs 0.799 at T=4 (T=4 exposes the 'dark knowledge' in the non-max classes).
+Teacher accuracy on the training split: 0.9713
+
+Student architecture: conv(1->16) conv(16->32) pool conv(32->64) pool fc(3136->24) fc(24->10)
+
+Seed  | Plain test acc | Distilled test acc | Difference
+------------------------------------------------------------
+0     | 0.9102         | 0.9160             | +0.58 pts
+1     | 0.9214         | 0.9153             | -0.61 pts
+2     | 0.9122         | 0.9182             | +0.60 pts
+------------------------------------------------------------
+Mean  | 0.9146         | 0.9165             | +0.19 pts
+Std   | 0.0060         | 0.0015             |
+
+Model                | Params    | Size (MiB) | MACs (M) | b1 (ms) | b1 1-thr (ms) | b256 (ms) | Test acc
+----------------------------------------------------------------------------------------------------------------
+Teacher (BigCNN)     | 1,044,490 | 3.988      | 58.8     | 1.427   | 2.102         | 240.66    | 0.9268
+Student plain        | 98,834    | 0.380      | 7.4      | 0.550   | 0.705         | 74.94     | 0.9146 (mean of 3)
+Student distilled    | 98,834    | 0.380      | 7.4      | 0.550   | 0.705         | 74.94     | 0.9165 (mean of 3)
+----------------------------------------------------------------------------------------------------------------
+Student vs teacher: 10.6x fewer parameters, 7.9x fewer MACs, 3.2x faster at batch 256, 2.6x faster at batch 1.

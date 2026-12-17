@@ -1,0 +1,37 @@
+=== TASK 2: MAGNITUDE PRUNING of BigCNN (baseline test acc 0.9268, 1,044,490 params) ===
+Fine-tuning: 3 epochs, Adam lr=0.0005, masks fixed (torch.nn.utils.prune, weight = weight_orig * mask).
+Sparsity = fraction of zero conv/linear weights (biases not pruned). Accuracy = test set (10,000 images).
+
+--- Unstructured magnitude pruning ---
+Scope   | Target | Measured | Non-zero params | Acc before FT | Acc after FT | Change vs baseline
+----------------------------------------------------------------------------------------------------
+global  | 0.0    | 0.0000   | 1,044,490       | 0.9268        | 0.9288       | +0.20 pts
+global  | 0.25   | 0.2500   | 783,490         | 0.9269        | 0.9290       | +0.22 pts
+global  | 0.5    | 0.5000   | 522,490         | 0.9262        | 0.9307       | +0.39 pts
+global  | 0.75   | 0.7500   | 261,490         | 0.9251        | 0.9327       | +0.59 pts
+global  | 0.9    | 0.9000   | 104,890         | 0.8802        | 0.9324       | +0.56 pts
+global  | 0.95   | 0.9500   | 52,690          | 0.6258        | 0.9257       | -0.11 pts
+layer   | 0.0    | 0.0000   | 1,044,490       | 0.9268        | 0.9288       | +0.20 pts
+layer   | 0.25   | 0.2500   | 783,490         | 0.9249        | 0.9298       | +0.30 pts
+layer   | 0.5    | 0.5000   | 522,490         | 0.8968        | 0.9297       | +0.29 pts
+layer   | 0.75   | 0.7500   | 261,490         | 0.7934        | 0.9298       | +0.30 pts
+layer   | 0.9    | 0.9000   | 104,891         | 0.1878        | 0.9078       | -1.90 pts
+layer   | 0.95   | 0.9500   | 52,690          | 0.1000        | 0.8396       | -8.72 pts
+----------------------------------------------------------------------------------------------------
+
+Per-layer sparsity chosen by GLOBAL pruning (layer-wise gives every layer the target):
+Target | conv1  | conv2  | conv3  | conv4  | fc1    | fc2   
+----------------------------------------------------------------
+0.0    | 0.000  | 0.000  | 0.000  | 0.000  | 0.000  | 0.000 
+0.25   | 0.010  | 0.075  | 0.095  | 0.116  | 0.293  | 0.045 
+0.5    | 0.021  | 0.180  | 0.224  | 0.273  | 0.575  | 0.115 
+0.75   | 0.080  | 0.424  | 0.524  | 0.603  | 0.806  | 0.309 
+0.9    | 0.163  | 0.706  | 0.793  | 0.825  | 0.929  | 0.604 
+0.95   | 0.229  | 0.829  | 0.889  | 0.907  | 0.967  | 0.796 
+
+--- Structured pruning: whole conv filters removed by L2 norm (model physically rebuilt smaller) ---
+Filters removed | Channels (c1,c2,c3,c4) | Params    | Param reduction | MACs (M) | Acc before FT | Acc after FT | Change
+------------------------------------------------------------------------------------------------------------------------
+10%             | (29, 58, 115, 115)     | 917,469   | 12.2%           | 47.9     | 0.9258        | 0.9290       | +0.22 pts
+25%             | (24, 48, 96, 96)       | 738,794   | 29.3%           | 33.3     | 0.9220        | 0.9323       | +0.55 pts
+50%             | (16, 32, 64, 64)       | 463,050   | 55.7%           | 15.0     | 0.8829        | 0.9283       | +0.15 pts

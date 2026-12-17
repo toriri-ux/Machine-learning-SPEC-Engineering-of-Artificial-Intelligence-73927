@@ -1,0 +1,5 @@
+=== Task 2: Dynamic PTQ (backend = fbgemm, torch 2.3.1+cpu) ===
+
+Model                    Test acc  Size MiB   b1 ms  b1 1thr  b256 ms
+Baseline fp32              92.68%      3.99   2.579    4.695    329.3
+Dynamic int8 (Linear)      92.70%      1.69   3.167    4.853    270.6

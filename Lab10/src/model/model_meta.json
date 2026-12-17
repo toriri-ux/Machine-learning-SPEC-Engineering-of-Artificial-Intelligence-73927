@@ -1,0 +1,49 @@
+{
+  "name": "fashion-bigcnn-baseline",
+  "source": "lab07/checkpoints/baseline.pt",
+  "sha256": "d8d44bba83de8fa7a298fd77696d4cad77c17463f807b463ad8332486bc17170",
+  "framework": "torch 2.3.1+cpu",
+  "params": 1044490,
+  "input_schema": {
+    "shape": [
+      28,
+      28
+    ],
+    "dtype": "float32",
+    "layout": "grayscale, row-major",
+    "normalization": "(pixel/255 - 0.286) / 0.353",
+    "valid_range": [
+      -0.8102,
+      2.0227
+    ]
+  },
+  "output_schema": {
+    "probabilities": "10 floats, softmax, sum to 1",
+    "classes": [
+      "T-shirt/top",
+      "Trouser",
+      "Pullover",
+      "Dress",
+      "Coat",
+      "Sandal",
+      "Shirt",
+      "Sneaker",
+      "Bag",
+      "Ankle boot"
+    ]
+  },
+  "lab08_test_accuracy": 0.9263,
+  "recheck_test_accuracy_10k": 0.9268,
+  "regression_set": {
+    "n": 1000,
+    "seed": 42,
+    "accuracy": 0.926,
+    "threshold": 0.9063
+  },
+  "drift_reference": {
+    "feature": "mean pixel intensity [0,1]",
+    "n": 5000,
+    "mean": 0.2868254482746124,
+    "std": 0.12394341081380844
+  }
+}

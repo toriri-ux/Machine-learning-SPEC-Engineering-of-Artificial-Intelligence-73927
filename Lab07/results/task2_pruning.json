@@ -1,0 +1,269 @@
+{
+  "unstructured": [
+    {
+      "scope": "global",
+      "target": 0.0,
+      "sparsity": 0.0,
+      "nonzero_params": 1044490,
+      "acc_before_ft": 0.9268,
+      "acc_after_ft": 0.9288,
+      "ft_time_s": 672.4561060999986,
+      "per_layer": {
+        "conv1": 0.0,
+        "conv2": 0.0,
+        "conv3": 0.0,
+        "conv4": 0.0,
+        "fc1": 0.0,
+        "fc2": 0.0
+      },
+      "effective_macs": 58832640
+    },
+    {
+      "scope": "global",
+      "target": 0.25,
+      "sparsity": 0.25,
+      "nonzero_params": 783490,
+      "acc_before_ft": 0.9269,
+      "acc_after_ft": 0.929,
+      "ft_time_s": 544.0667946000176,
+      "per_layer": {
+        "conv1": 0.010416666977107525,
+        "conv2": 0.0750325545668602,
+        "conv3": 0.0947265625,
+        "conv4": 0.1155531108379364,
+        "fc1": 0.29338353872299194,
+        "fc2": 0.04531250149011612
+      },
+      "effective_macs": 52801916
+    },
+    {
+      "scope": "global",
+      "target": 0.5,
+      "sparsity": 0.5,
+      "nonzero_params": 522490,
+      "acc_before_ft": 0.9262,
+      "acc_after_ft": 0.9307,
+      "ft_time_s": 526.3622941000212,
+      "per_layer": {
+        "conv1": 0.02083333395421505,
+        "conv2": 0.1799045205116272,
+        "conv3": 0.2235514372587204,
+        "conv4": 0.2734714150428772,
+        "fc1": 0.5751305222511292,
+        "fc2": 0.11484374850988388
+      },
+      "effective_macs": 44632148
+    },
+    {
+      "scope": "global",
+      "target": 0.75,
+      "sparsity": 0.75,
+      "nonzero_params": 261490,
+      "acc_before_ft": 0.9251,
+      "acc_after_ft": 0.9327,
+      "ft_time_s": 529.2015313000011,
+      "per_layer": {
+        "conv1": 0.0798611119389534,
+        "conv2": 0.4242078959941864,
+        "conv3": 0.5243733525276184,
+        "conv4": 0.6029188632965088,
+        "fc1": 0.8061585426330566,
+        "fc2": 0.30937498807907104
+      },
+      "effective_macs": 27034178
+    },
+    {
+      "scope": "global",
+      "target": 0.9,
+      "sparsity": 0.9,
+      "nonzero_params": 104890,
+      "acc_before_ft": 0.8802,
+      "acc_after_ft": 0.9324,
+      "ft_time_s": 552.7566733999993,
+      "per_layer": {
+        "conv1": 0.1631944477558136,
+        "conv2": 0.7059462070465088,
+        "conv3": 0.7926296591758728,
+        "conv4": 0.8249104619026184,
+        "fc1": 0.9288442134857178,
+        "fc2": 0.6039062738418579
+      },
+      "effective_macs": 12552828
+    },
+    {
+      "scope": "global",
+      "target": 0.95,
+      "sparsity": 0.95,
+      "nonzero_params": 52690,
+      "acc_before_ft": 0.6258,
+      "acc_after_ft": 0.9257,
+      "ft_time_s": 549.3796460999874,
+      "per_layer": {
+        "conv1": 0.2291666716337204,
+        "conv2": 0.8285048007965088,
+        "conv3": 0.8888753056526184,
+        "conv4": 0.9068806767463684,
+        "fc1": 0.9668267965316772,
+        "fc2": 0.796093761920929
+      },
+      "effective_macs": 6976268
+    },
+    {
+      "scope": "layer",
+      "target": 0.0,
+      "sparsity": 0.0,
+      "nonzero_params": 1044490,
+      "acc_before_ft": 0.9268,
+      "acc_after_ft": 0.9288,
+      "ft_time_s": 552.5738087999925,
+      "per_layer": {
+        "conv1": 0.0,
+        "conv2": 0.0,
+        "conv3": 0.0,
+        "conv4": 0.0,
+        "fc1": 0.0,
+        "fc2": 0.0
+      },
+      "effective_macs": 58832640
+    },
+    {
+      "scope": "layer",
+      "target": 0.25,
+      "sparsity": 0.25,
+      "nonzero_params": 783490,
+      "acc_before_ft": 0.9249,
+      "acc_after_ft": 0.9298,
+      "ft_time_s": 588.5230610999861,
+      "per_layer": {
+        "conv1": 0.25,
+        "conv2": 0.25,
+        "conv3": 0.25,
+        "conv4": 0.25,
+        "fc1": 0.25,
+        "fc2": 0.25
+      },
+      "effective_macs": 44124480
+    },
+    {
+      "scope": "layer",
+      "target": 0.5,
+      "sparsity": 0.5,
+      "nonzero_params": 522490,
+      "acc_before_ft": 0.8968,
+      "acc_after_ft": 0.9297,
+      "ft_time_s": 570.4777344000177,
+      "per_layer": {
+        "conv1": 0.5,
+        "conv2": 0.5,
+        "conv3": 0.5,
+        "conv4": 0.5,
+        "fc1": 0.5,
+        "fc2": 0.5
+      },
+      "effective_macs": 29416320
+    },
+    {
+      "scope": "layer",
+      "target": 0.75,
+      "sparsity": 0.75,
+      "nonzero_params": 261490,
+      "acc_before_ft": 0.7934,
+      "acc_after_ft": 0.9298,
+      "ft_time_s": 492.63290709999274,
+      "per_layer": {
+        "conv1": 0.75,
+        "conv2": 0.75,
+        "conv3": 0.75,
+        "conv4": 0.75,
+        "fc1": 0.75,
+        "fc2": 0.75
+      },
+      "effective_macs": 14708160
+    },
+    {
+      "scope": "layer",
+      "target": 0.9,
+      "sparsity": 0.8999990421455939,
+      "nonzero_params": 104891,
+      "acc_before_ft": 0.1878,
+      "acc_after_ft": 0.9078,
+      "ft_time_s": 493.10556540000835,
+      "per_layer": {
+        "conv1": 0.8993055820465088,
+        "conv2": 0.9000108242034912,
+        "conv3": 0.8999972939491272,
+        "conv4": 0.8999972939491272,
+        "fc1": 0.8999994993209839,
+        "fc2": 0.8999999761581421
+      },
+      "effective_macs": 5883381
+    },
+    {
+      "scope": "layer",
+      "target": 0.95,
+      "sparsity": 0.95,
+      "nonzero_params": 52690,
+      "acc_before_ft": 0.1,
+      "acc_after_ft": 0.8396,
+      "ft_time_s": 537.9279255000001,
+      "per_layer": {
+        "conv1": 0.9513888955116272,
+        "conv2": 0.9499782919883728,
+        "conv3": 0.9500054121017456,
+        "conv4": 0.9499986171722412,
+        "fc1": 0.9499997496604919,
+        "fc2": 0.949999988079071
+      },
+      "effective_macs": 2941592
+    }
+  ],
+  "structured": [
+    {
+      "filter_fraction": 0.1,
+      "channels": [
+        29,
+        58,
+        115,
+        115
+      ],
+      "params": 917469,
+      "param_reduction": 0.12161054677402372,
+      "macs": 47890156,
+      "acc_before_ft": 0.9258,
+      "acc_after_ft": 0.929,
+      "ft_time_s": 488.9384676000045
+    },
+    {
+      "filter_fraction": 0.25,
+      "channels": [
+        24,
+        48,
+        96,
+        96
+      ],
+      "params": 738794,
+      "param_reduction": 0.29267489396739077,
+      "macs": 33286784,
+      "acc_before_ft": 0.922,
+      "acc_after_ft": 0.9323,
+      "ft_time_s": 383.3520903000026
+    },
+    {
+      "filter_fraction": 0.5,
+      "channels": [
+        16,
+        32,
+        64,
+        64
+      ],
+      "params": 463050,
+      "param_reduction": 0.5566735918965237,
+      "macs": 14966272,
+      "acc_before_ft": 0.8829,
+      "acc_after_ft": 0.9283,
+      "ft_time_s": 195.26023049998912
+    }
+  ],
+  "baseline_acc": 0.9268,
+  "baseline_params": 1044490
+}

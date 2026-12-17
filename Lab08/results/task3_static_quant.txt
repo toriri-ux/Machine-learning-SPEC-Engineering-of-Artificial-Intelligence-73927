@@ -1,0 +1,12 @@
+=== Task 3: Static PTQ (FX, backend = fbgemm, calibration = 500 random train images) ===
+
+Model                          Test acc  Size MiB   b1 ms  b1 1thr  b256 ms
+Baseline fp32                    92.68%      3.99   3.238    4.904    311.1
+Static int8 (500 train imgs)     92.64%      1.02   2.069    2.567    110.0
+
+Calibration set study (same model, same procedure):
+  500 random train images              92.64%
+  Gaussian noise (500)                 92.57%
+  One class only (500 x "trouser")     92.63%
+  All-zero (background) images         82.24%
+  4 other random 500-image subsets: 92.62%, 92.62%, 92.63%, 92.63%

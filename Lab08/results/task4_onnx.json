@@ -1,0 +1,21 @@
+{
+  "onnx_opset": 17,
+  "onnx": "1.16.1",
+  "onnxruntime": "1.18.0",
+  "file_bytes": 4180011,
+  "max_abs_diff": 1.9073486328125e-05,
+  "n_outputs_above_atol": 0,
+  "allclose_1e-4": true,
+  "onnx_test_acc": 0.9268,
+  "argmax_agreement": 1.0,
+  "pytorch_latency": {
+    "b1_ms": 2.783050003927201,
+    "b1_1thread_ms": 5.427249983767979,
+    "b256_ms": 441.4496999961557
+  },
+  "ort_latency": {
+    "b1_ms": 0.9520500025246292,
+    "b1_1thread_ms": 3.3128999930340797,
+    "b256_ms": 178.11940000683535
+  }
+}
